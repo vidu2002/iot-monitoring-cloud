@@ -1,0 +1,50 @@
+version: "3.8"
+
+# ============================================================
+# IoT Monitoring — Cloud Stack (Digital Ocean)
+#
+# Services:
+#   alert-monitor  Connects to the shiftr.io MQTT broker,
+#                  evaluates sensor readings against configured
+#                  thresholds, delivers real-time alerts via
+#                  Telegram, and sends an hourly HTML status
+#                  report via Resend when alerts are active.
+#
+# Usage:
+#   docker compose -f docker-compose.cloud.yml up -d --build
+# ============================================================
+
+services:
+
+  alert-monitor:
+    build: ./alert-monitor
+    container_name: alert-monitor-cloud
+    restart: unless-stopped
+    environment:
+      # MQTT — shiftr.io broker
+      MQTT_BROKER:   ${MQTT_BROKER:-trc4200-2026s1.cloud.shiftr.io}
+      MQTT_PORT:     ${MQTT_PORT:-1883}
+      MQTT_USERNAME: ${MQTT_USERNAME:-trc4200-2026s1}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      # Telegram — real-time alerts
+      CLOUD_TELEGRAM_BOT_TOKEN: ${CLOUD_TELEGRAM_BOT_TOKEN:-}
+      CLOUD_TELEGRAM_CHAT_ID:   ${CLOUD_TELEGRAM_CHAT_ID:-}
+      # Resend — hourly HTML email
+      RESEND_API_KEY:   ${RESEND_API_KEY:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      ALERT_EMAIL_TO:   ${ALERT_EMAIL_TO:-}
+      # Thresholds
+      TEMP_HIGH_THRESHOLD:      ${TEMP_HIGH_THRESHOLD:-35.0}
+      TEMP_LOW_THRESHOLD:       ${TEMP_LOW_THRESHOLD:-15.0}
+      HUMIDITY_HIGH_THRESHOLD:  ${HUMIDITY_HIGH_THRESHOLD:-90.0}
+      HUMIDITY_LOW_THRESHOLD:   ${HUMIDITY_LOW_THRESHOLD:-30.0}
+      TURBIDITY_HIGH_THRESHOLD: ${TURBIDITY_HIGH_THRESHOLD:-500.0}
+      PH_LOW_THRESHOLD:         ${PH_LOW_THRESHOLD:-6.0}
+      PH_HIGH_THRESHOLD:        ${PH_HIGH_THRESHOLD:-9.0}
+      LIGHT_LOW_THRESHOLD:      ${LIGHT_LOW_THRESHOLD:-10.0}
+      LIGHT_HIGH_THRESHOLD:     ${LIGHT_HIGH_THRESHOLD:-100000.0}
+      CHECK_INTERVAL_SECONDS:   ${CHECK_INTERVAL_SECONDS:-60}
+      ALERT_COOLDOWN_SECONDS:   ${ALERT_COOLDOWN_SECONDS:-300}
+    logging:
+      driver: "json-file"
+      options: {max-size: "10m", max-file: "3"}
